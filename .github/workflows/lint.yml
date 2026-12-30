@@ -8,10 +8,8 @@ on:
   pull_request:
     branches: [main, "feat/*", "fix/*"]
     types: [opened, synchronize, reopened]
-    paths:
-      - "**/*.go"
-      - "golangci.yml"
-      - ".github/workflows/**"
+    # paths で絞らない。Lint は main の必須の検査なので、
+    # 動かない PR があると結果待ちのままになり、マージできなくなる。
 
   # main ブランチに直接 push された時（PRを経由しない場合）
   push:
