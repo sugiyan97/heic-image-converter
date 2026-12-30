@@ -12,10 +12,13 @@ on:
 
 jobs:
   build:
+    # macOS は Intel で動かす。GitHub の arm64 ランナーが不足し、15 分待っても
+    # 割り当てられないジョブが打ち切られるため（actions/runner-images#15291）。
+    # 配布する arm64 用のバイナリは release.yml で作る。
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
         include:
           - os: ubuntu-latest
             goos: linux
@@ -25,10 +28,10 @@ jobs:
             goos: windows
             goarch: amd64
             binary_name: convert-windows-amd64.exe
-          - os: macos-latest
+          - os: macos-15-intel
             goos: darwin
-            goarch: arm64
-            binary_name: convert-darwin-arm64
+            goarch: amd64
+            binary_name: convert-darwin-amd64
 
     steps:
       - name: Checkout code
@@ -46,7 +49,7 @@ jobs:
           sudo apt-get install -y libheif-dev libde265-dev libx265-dev pkg-config
 
       - name: Install dependencies (macOS)
-        if: matrix.os == 'macos-latest'
+        if: matrix.os == 'macos-15-intel'
         timeout-minutes: 20
         run: |
           brew update
